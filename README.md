@@ -213,7 +213,11 @@ When `db_path` is not set and no custom driver is bound in the container, `GeoIp
 
 *final class* — `rafalmasiarek\DashboardKitGeoIp\Driver\MaxMindDriver` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/blob/main/src/Driver/MaxMindDriver.php#L22)
 
-GeoIP driver backed by a local MaxMind GeoLite2 / GeoIP2 database file. Requires the geoip2/geoip2 package: composer require geoip2/geoip2 Download a free GeoLite2-City.mmdb from https://dev.maxmind.com/geoip/geolite2-free-geolocation-data and set the path in the geoip.db_path config key.
+GeoIP driver backed by a local MaxMind GeoLite2 / GeoIP2 database file.
+
+Requires the geoip2/geoip2 package: composer require geoip2/geoip2
+
+Download a free GeoLite2-City.mmdb from https://dev.maxmind.com/geoip/geolite2-free-geolocation-data and set the path in the geoip.db_path config key.
 
 implements [`GeoIpDriverInterface`](#geoipdriverinterface)
 
@@ -260,7 +264,9 @@ public function __construct(string $dbPath)
 public function resolve(string $ip): GeoIpResult
 ```
 
-Resolves geolocation from the local MaxMind database. Returns an empty GeoIpResult on private/reserved ranges or any reader error.
+Resolves geolocation from the local MaxMind database.
+
+Returns an empty GeoIpResult on private/reserved ranges or any reader error.
 
 | Param | Type | Description |
 |---|---|---|
@@ -274,7 +280,17 @@ Resolves geolocation from the local MaxMind database. Returns an empty GeoIpResu
 
 *final class* — `rafalmasiarek\DashboardKitGeoIp\GeoIpAddon` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/blob/main/src/GeoIpAddon.php#L45)
 
-Registers GeoIP middleware and log processor for a dashboard-kit application. Driver resolution — checked in this order: 1. GeoIpDriverInterface::class already bound in container (custom driver from app) 2. MaxMindDriver using geoip.db_path from app.config (default) To use a custom driver, bind it before calling register(): $container->set(GeoIpDriverInterface::class, fn() => new IpApiDriver()); GeoIpAddon::register($dashboard->getApp(), $container); Uses the app's own logger.geoip channel when Dashboard::create() already registered one (config['logging']['geoip']) — so this channel gets the same processors (SecretRedactionProcessor, RequestHeadersProcessor) as every other channel. Falls back to a standalone logger writing to {logs_dir}/geoip.log (still protected by SecretRedactionProcessor) when the app didn't configure that channel. The per-resolution audit line (one per driver call, with ip, duration_ms, country, city) is only written when geoip.debug is true — the middleware runs on every request, so logging unconditionally would dominate the channel. When log.processor.request_id is bound in the container (RequestIdAddon registered before this addon), req.id is included in every geoip log line automatically.
+Registers GeoIP middleware and log processor for a dashboard-kit application.
+
+Driver resolution — checked in this order: 1. GeoIpDriverInterface::class already bound in container (custom driver from app) 2. MaxMindDriver using geoip.db_path from app.config (default)
+
+To use a custom driver, bind it before calling register():
+
+$container->set(GeoIpDriverInterface::class, fn() => new IpApiDriver()); GeoIpAddon::register($dashboard->getApp(), $container);
+
+Uses the app's own logger.geoip channel when Dashboard::create() already registered one (config['logging']['geoip']) — so this channel gets the same processors (SecretRedactionProcessor, RequestHeadersProcessor) as every other channel. Falls back to a standalone logger writing to {logs_dir}/geoip.log (still protected by SecretRedactionProcessor) when the app didn't configure that channel.
+
+The per-resolution audit line (one per driver call, with ip, duration_ms, country, city) is only written when geoip.debug is true — the middleware runs on every request, so logging unconditionally would dominate the channel. When log.processor.request_id is bound in the container (RequestIdAddon registered before this addon), req.id is included in every geoip log line automatically.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -312,7 +328,9 @@ Registers the GeoIP middleware, Monolog processor, and geoip audit logger.
 private static function buildLogger(ContainerInterface $container): Logger
 ```
 
-Builds a standalone geoip audit logger, used only when the app hasn't already registered its own logger.geoip channel via Dashboard::create(). Pushes SecretRedactionProcessor directly since this logger bypasses the app's own channel-creation loop where that would otherwise be applied. Picks up log.processor.request_id from the container when available so every geoip log line carries req.id for cross-log correlation.
+Builds a standalone geoip audit logger, used only when the app hasn't already registered its own logger.geoip channel via Dashboard::create().
+
+Pushes SecretRedactionProcessor directly since this logger bypasses the app's own channel-creation loop where that would otherwise be applied. Picks up log.processor.request_id from the container when available so every geoip log line carries req.id for cross-log correlation.
 
 | Param | Type | Description |
 |---|---|---|
@@ -326,7 +344,9 @@ Builds a standalone geoip audit logger, used only when the app hasn't already re
 
 *interface* — `rafalmasiarek\DashboardKitGeoIp\GeoIpDriverInterface` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/blob/main/src/GeoIpDriverInterface.php#L15)
 
-Contract for IP geolocation drivers. Implementations must be safe to call on every request — resolution results are not cached by the interface; caching is the driver's responsibility.
+Contract for IP geolocation drivers.
+
+Implementations must be safe to call on every request — resolution results are not cached by the interface; caching is the driver's responsibility.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -343,7 +363,9 @@ Contract for IP geolocation drivers. Implementations must be safe to call on eve
 public function resolve(string $ip): GeoIpResult
 ```
 
-Resolves geolocation data for the given IP address. Must never throw — return an empty GeoIpResult on any failure (private range, unresolvable IP, driver error).
+Resolves geolocation data for the given IP address.
+
+Must never throw — return an empty GeoIpResult on any failure (private range, unresolvable IP, driver error).
 
 | Param | Type | Description |
 |---|---|---|
@@ -357,7 +379,11 @@ Resolves geolocation data for the given IP address. Must never throw — return 
 
 *final class* — `rafalmasiarek\DashboardKitGeoIp\GeoIpLogProcessor` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/blob/main/src/GeoIpLogProcessor.php#L23)
 
-Monolog processor that appends GeoIP fields to every log record. Reads from $_SERVER at log-write time (not at boot), so GeoIpMiddleware only needs to have run before any route handler — no boot() or ordering dependency with other processors. Fields injected (when non-empty): req.country      — full country name req.country_code — ISO 3166-1 alpha-2 code req.city         — city name
+Monolog processor that appends GeoIP fields to every log record.
+
+Reads from $_SERVER at log-write time (not at boot), so GeoIpMiddleware only needs to have run before any route handler — no boot() or ordering dependency with other processors.
+
+Fields injected (when non-empty): req.country      — full country name req.country_code — ISO 3166-1 alpha-2 code req.city         — city name
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -374,7 +400,9 @@ Monolog processor that appends GeoIP fields to every log record. Reads from $_SE
 public function __invoke(LogRecord $record): LogRecord
 ```
 
-Invoked by Monolog for every log record. Existing context keys take priority — the processor only fills in keys that are not already present.
+Invoked by Monolog for every log record.
+
+Existing context keys take priority — the processor only fills in keys that are not already present.
 
 | Param | Type | Description |
 |---|---|---|
@@ -388,7 +416,13 @@ Invoked by Monolog for every log record. Existing context keys take priority —
 
 *final class* — `rafalmasiarek\DashboardKitGeoIp\GeoIpMiddleware` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/blob/main/src/GeoIpMiddleware.php#L33)
 
-PSR-15 middleware that populates $_SERVER with GeoIP fields for the current request IP. Checks each $_SERVER key individually before resolving — if all four keys are already present (set by nginx, Cloudflare, or another source), the driver is never called. Any keys that are missing are filled in from the driver result using ??= so existing values from the server layer are always preserved. When a logger is provided each driver call is recorded with ip, duration_ms, country, city, and status ('ok' | 'empty'). Keys written: $_SERVER['GEOIP_COUNTRY']      — full country name (e.g. "Poland") $_SERVER['GEOIP_COUNTRY_CODE'] — ISO 3166-1 alpha-2 code (e.g. "PL") $_SERVER['GEOIP_CITY']         — city name (e.g. "Warsaw") $_SERVER['GEOIP_REGION']       — subdivision name (e.g. "Masovian Voivodeship")
+PSR-15 middleware that populates $_SERVER with GeoIP fields for the current request IP.
+
+Checks each $_SERVER key individually before resolving — if all four keys are already present (set by nginx, Cloudflare, or another source), the driver is never called. Any keys that are missing are filled in from the driver result using ??= so existing values from the server layer are always preserved.
+
+When a logger is provided each driver call is recorded with ip, duration_ms, country, city, and status ('ok' | 'empty').
+
+Keys written: $_SERVER['GEOIP_COUNTRY']      — full country name (e.g. "Poland") $_SERVER['GEOIP_COUNTRY_CODE'] — ISO 3166-1 alpha-2 code (e.g. "PL") $_SERVER['GEOIP_CITY']         — city name (e.g. "Warsaw") $_SERVER['GEOIP_REGION']       — subdivision name (e.g. "Masovian Voivodeship")
 
 implements `MiddlewareInterface`
 
@@ -453,7 +487,9 @@ Resolves and injects GeoIP data into $_SERVER, then passes the request downstrea
 private function isPrivateIp(string $ip): bool
 ```
 
-Returns true for private, loopback, and reserved IP ranges. Uses PHP's FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE — if the filter rejects the IP, it is not a public routable address and driver resolution would always return empty results.
+Returns true for private, loopback, and reserved IP ranges.
+
+Uses PHP's FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE — if the filter rejects the IP, it is not a public routable address and driver resolution would always return empty results.
 
 | Param | Type | Description |
 |---|---|---|
@@ -467,7 +503,9 @@ Returns true for private, loopback, and reserved IP ranges. Uses PHP's FILTER_FL
 
 *final class* — `rafalmasiarek\DashboardKitGeoIp\GeoIpResult` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/blob/main/src/GeoIpResult.php#L15)
 
-Immutable value object holding the resolved geolocation for a single IP address. All fields default to an empty string when the driver cannot determine the value (private ranges, unresolvable IPs, missing database entries).
+Immutable value object holding the resolved geolocation for a single IP address.
+
+All fields default to an empty string when the driver cannot determine the value (private ranges, unresolvable IPs, missing database entries).
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -497,7 +535,13 @@ public function __construct(string $country, string $countryCode, string $city, 
 
 *class* — `rafalmasiarek\DashboardKitGeoIp\Log\KvLineFormatter` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/blob/main/src/Log/KvLineFormatter.php#L25)
 
-Formats a Monolog record as a flat key=value line. Default formatter for the geoip audit log channel. Can be replaced by binding a custom FormatterInterface in the container before calling GeoIpAddon::register(): $container->set('geoip.log.formatter', fn() => new JsonFormatter()); GeoIpAddon::register($app, $container); Output example: [2026-07-17 12:34:56] [level=info] [channel=geoip] resolved req.id=550e8400-... req.ip=1.2.3.4 duration_ms=42.3 country=Poland
+Formats a Monolog record as a flat key=value line.
+
+Default formatter for the geoip audit log channel. Can be replaced by binding a custom FormatterInterface in the container before calling GeoIpAddon::register():
+
+$container->set('geoip.log.formatter', fn() => new JsonFormatter()); GeoIpAddon::register($app, $container);
+
+Output example: [2026-07-17 12:34:56] [level=info] [channel=geoip] resolved req.id=550e8400-... req.ip=1.2.3.4 duration_ms=42.3 country=Poland
 
 implements `FormatterInterface`
 
@@ -560,7 +604,9 @@ Formats a batch of log records.
 private function escapeValue(mixed $value): string
 ```
 
-Escapes a value for safe kv output. Strings with spaces or special characters are double-quoted. Arrays and objects are JSON-encoded.
+Escapes a value for safe kv output.
+
+Strings with spaces or special characters are double-quoted. Arrays and objects are JSON-encoded.
 
 | Param | Type | Description |
 |---|---|---|
