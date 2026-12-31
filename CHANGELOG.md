@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.0.0](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/compare/v1.0.6...v2.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** requires rafalmasiarek/dashboard-kit ^7.0 and PHP ^8.3.
+
+### Bug Fixes
+
+* rename includes to footer_includes in README.yml ([#16](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/issues/16)) ([17c32c8](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/commit/17c32c8f0196705602fa058e6751b6419aa7ee61))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump actions/checkout from 4 to 7 ([d4162c0](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/commit/d4162c0c36bce4b155f4621ba1987ca9a2ac2cc6))
+* **deps:** bump actions/checkout from 4 to 7 ([e332f03](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/commit/e332f03f92677afabaa683c7a7316b262ea800bc))
+* **deps:** bump stefanzweifel/git-auto-commit-action from 5 to 7 ([4297cc1](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/commit/4297cc19bca642f098a5b3af50dde24793d69ee3))
+* **deps:** bump stefanzweifel/git-auto-commit-action from 5 to 7 ([bd87e02](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/commit/bd87e02cf75474aa2bd4a394e198f90c9e217f8a))
+
+
+### Build System
+
+* **deps:** require dashboard-kit 7 and PHP 8.3 ([a584830](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/commit/a584830b29c2fa1f9dc28e61240ef4be7d0436db))
+
 ## [1.0.6](https://github.com/rafalmasiarek/php-dashboard-kit-addon-geoip/compare/v1.0.5...v1.0.6) (2026-11-01)
 
 
